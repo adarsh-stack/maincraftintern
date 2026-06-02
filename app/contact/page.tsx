@@ -1,14 +1,8 @@
-"use client"; // 1. THIS MUST BE ON LINE 1 BEFORE ANY IMPORTS
-
+"use client";
 import React, { useState } from "react";
-import Header from "../Components/Header"; // 2. Ensure this path points correctly to your file
-
+import Header from "../Components/Header";
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: ""
-  });
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" }); 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -17,48 +11,72 @@ export default function ContactPage() {
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name.trim() === "" || formData.email.trim() === "") {
-      alert("Name and Email must be filled out!"); 
-      return;
+    
+    // Requirement Check: Ensure all validation targets contain entries [cite: 197, 216]
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) { 
+      alert("All fields are required!"); 
+      return; 
     }
-    alert(`Success! Message sent by ${formData.name}`);
+
+    const existingSubmissions = JSON.parse(localStorage.getItem("contacts") || "[]"); 
+    existingSubmissions.push(formData); 
+    localStorage.setItem("contacts", JSON.stringify(existingSubmissions)); 
+
+    alert("Form submitted successfully!"); 
     setFormData({ name: "", email: "", message: "" });
   };
 
   return (
-    <main className="pt-24 min-h-screen bg-slate-50">
+    <main className="pt-20 min-h-screen bg-slate-50">
       <Header />
-      <div className="max-w-md mx-auto bg-white p-8 rounded-xl shadow-md border mt-10">
-        <h1 className="text-2xl font-bold mb-6 text-slate-800">Contact Us</h1>
-        <form onSubmit={handleFormSubmit} className="space-y-4 text-emerald-600">
-          <input 
-            type="text" 
-            name="name" 
-            placeholder="Enter your name"
-            value={formData.name} 
-            onChange={handleChange}
-            className="w-full p-3 border rounded-lg focus:outline-none focus:border-[#00b09b]"
-          />
-          <input 
-            type="email" 
-            name="email" 
-            placeholder="Enter your email" 
-            value={formData.email} 
-            onChange={handleChange}
-            className="w-full p-3 border rounded-lg focus:outline-none focus:border-[#00b09b]"
-          />
-          <textarea 
-            name="message" 
-            placeholder="Enter message" 
-            value={formData.message} 
-            onChange={handleChange}
-            className="w-full p-3 border rounded-lg h-32 resize-none focus:outline-none focus:border-[#00b09b]"
-          />
-          <button type="submit" className="w-full bg-[#00b09b] text-white py-3 rounded-lg font-bold hover:bg-[#009483] transition">
-            Send 
-          </button>
-        </form>
-      </div>
+      <section className="py-20 px-6 max-w-xl mx-auto">
+        <div className="bg-white p-8 md:p-10 rounded-2xl shadow-xl shadow-slate-100 border border-slate-100">
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">Contact Us</h1> 
+          <p className="text-slate-500 mb-8 text-sm">Fill in the fields to store your context locally.</p>
+          
+          <form onSubmit={handleFormSubmit} className="space-y-6 text-gray-900" id="contactForm"> 
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">Name</label>
+              <input 
+                type="text" 
+                name="name"
+                value={formData.name} 
+                onChange={handleChange}
+                placeholder="Enter Name"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#00b09b] transition"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">Email</label>
+              <input 
+                type="email" 
+                name="email"
+                value={formData.email} 
+                onChange={handleChange}
+                placeholder="Enter Email" 
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#00b09b] transition"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-2">Message</label>
+              <textarea 
+                name="message"
+                value={formData.message} 
+                onChange={handleChange}
+                placeholder="Enter Message"
+                rows={4}
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#00b09b] transition resize-none"
+              ></textarea>
+            </div>
+
+            <button type="submit" className="w-full bg-[#00b09b] text-white py-4 rounded-xl font-bold text-center tracking-wide shadow-md hover:bg-[#009483] transition duration-200"> 
+              Submit 
+            </button>
+          </form>
+        </div>
+      </section>
     </main>
   );
 }
